@@ -1,0 +1,101 @@
+.TH PELICANUS-SYNC-GATEWAY 1 "December 2026" "pelicanus-backup 0.1.0" "Pelicanus backup"
+.SH NAME
+pelicanus-sync-gateway \- loopback restic server in front of synccom
+.SH SYNOPSIS
+.B pelicanus-sync-gateway
+\-\-role host \-\-append\-only \-\-host\-id \fIFQDN\fR
+\-\-password\-file \fIPATH\fR
+[\-\-bind 127.0.0.1:44124]
+[\-\-cache \fIDIR\fR]
+[\-\-cache\-limit 2G]
+[\-\-spool \fIDIR\fR]
+[\-\-synccom /usr/bin/synccom]
+.br
+.B pelicanus-sync-gateway
+\-\-role admin \-\-host\-id \fIFQDN\fR
+\-\-password\-file \fIPATH\fR
+[same options, without \-\-append\-only]
+.SH DESCRIPTION
+.B pelicanus-sync-gateway
+serves one restic repository to programs on this machine.
+It listens on 127.0.0.1 only, and only while a restic command is running.
+Objects are files stored through
+.BR synccom .
+.PP
+The host role requires
+.B \-\-append\-only.
+It may add objects and remove lock files.
+It may remove a key only when the repository is still empty, which is how
+restic 0.20.0 recovers a failed init.
+The admin role refuses
+.B \-\-append\-only
+and may delete stored objects.
+.PP
+.I FQDN
+is the DNS name of the machine, such as
+.BR test1.com .
+The synccom session must already confine paths to
+.B /Pelicanus/Backups/\fIFQDN\fR
+and must keep the desktop Files tree disabled.
+The host role also requires the Vault.
+This program does not log in and does not create that directory.
+.PP
+.B \-\-password\-file
+must be a regular file, mode 0600.
+Its contents are the restic repository password.
+HTTP basic authentication comes from the environment, not from that file
+and not from the command line:
+.B PELICANUS_REST_USERNAME
+and
+.BR PELICANUS_REST_PASSWORD .
+Both must be non-empty.
+The user name must not contain a colon.
+.SH OPTIONS
+.TP
+.B \-\-role host|admin
+Select the host service or the operator service.
+.TP
+.B \-\-append\-only
+Required for
+.BR host .
+Refused for
+.BR admin .
+.TP
+.BI \-\-host\-id \ FQDN
+Dotted host name. A single label is refused.
+.TP
+.BI \-\-password\-file \ PATH
+Restic repository password. Mode 0600. The gateway checks the mode and
+does not treat the contents as the HTTP secret.
+.TP
+.BI \-\-bind \ 127.0.0.1:PORT
+Listen address. The default is 127.0.0.1:44124.
+Any other address is refused.
+.TP
+.BI \-\-cache \ DIR
+Object cache. The default is /var/cache/pelicanus-backup/objects.
+.TP
+.BI \-\-cache\-limit \ SIZE
+Cache cap. The default is 2G.
+.IR K , M , and G
+are powers of 1024.
+.TP
+.BI \-\-spool \ DIR
+Temporary upload files. The default is /var/cache/pelicanus-backup/spool.
+.TP
+.BI \-\-synccom \ PATH
+synccom program to load. The default is /usr/bin/synccom.
+.SH EXIT STATUS
+.TP
+.B 0
+Stopped by SIGINT or SIGTERM.
+.TP
+.B 1
+The port could not be bound.
+.TP
+.B 2
+The role, host name, password file, basic-auth variables, or session
+file was refused. The program does not listen in that case.
+.SH SEE ALSO
+.BR restic (1),
+.BR synccom (1)
