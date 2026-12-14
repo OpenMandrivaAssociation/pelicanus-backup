@@ -20,6 +20,10 @@ import requests
 
 import harness
 from fakesync import MemSync, jailed_client
+
+# The info check is cached. Turn it on before any request thread starts,
+# so a line is not dropped as disabled and then kept out by that cache.
+logging.getLogger("pelicanus_backup").setLevel(logging.INFO)
 from pelicanus_backup.adapter import GatewayError, SynccomError, is_missing, open_jail
 from pelicanus_backup.gateway import build_parser, prepare, stop
 from pelicanus_backup.role import (
@@ -675,6 +679,7 @@ class GatewayTests(unittest.TestCase):
         handler = Grab()
         logger.addHandler(handler)
         logger.setLevel(logging.INFO)
+        logger.manager._clear_cache()
         self.addCleanup(logger.removeHandler, handler)
         secret = self.world.password
         self.exchange("GET", "/")

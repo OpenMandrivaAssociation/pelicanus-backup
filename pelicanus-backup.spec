@@ -6,7 +6,7 @@
 
 Name:		pelicanus-backup
 Version:	0.2.0
-Release:	1
+Release:	2
 Summary:	Backup service for programs on this machine
 License:	GPL-3.0-only
 Group:		Backup
