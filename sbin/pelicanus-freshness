@@ -1,0 +1,10 @@
+#!/usr/bin/python
+# SPDX-License-Identifier: GPL-3.0-only
+"""Report hosts whose newest snapshot is too old or whose count jumped."""
+
+import sys
+
+from pelicanus_backup.freshness import main
+
+if __name__ == "__main__":
+    sys.exit(main())

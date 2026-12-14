@@ -1,0 +1,4 @@
+# One absolute path per line. This file must list at least one path
+# before pelicanus-backup or pelicanus-provision is used.
+# A missing path fails the backup. It is not skipped.
+# Spaces are part of the path. Do not put a secret in this file.

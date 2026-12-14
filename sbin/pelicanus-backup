@@ -1,0 +1,15 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Hold the backup lock, then replace this process with the Python job.
+# File descriptor 9 stays open across exec. Child processes are started
+# with close_fds, so they do not inherit the lock.
+
+set -u
+LOCK="${PELICANUS_LOCK:-/run/pelicanus-backup.lock}"
+mkdir -p -- "$(dirname -- "$LOCK")" || exit 1
+exec 9>"$LOCK" || exit 1
+if ! flock -n 9; then
+	echo "already running" >&2
+	exit 0
+fi
+exec python -m pelicanus_backup.hostjob "$@"

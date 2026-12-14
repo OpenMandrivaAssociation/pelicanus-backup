@@ -1,0 +1,49 @@
+.TH PELICANUS-RESTORE 8 "December 2026" "pelicanus-backup 0.2.0" "Pelicanus backup"
+.SH NAME
+pelicanus-restore \- restore one snapshot onto this machine
+.SH SYNOPSIS
+.B pelicanus-restore
+[\fB\-\-from\-mirror\fR]
+.I HOST_ID SNAPSHOT TARGET
+[\fB\-\-include\fR \fIPATH\fR]
+.SH DESCRIPTION
+.B pelicanus-restore
+writes
+.I SNAPSHOT
+into
+.IR TARGET .
+.I SNAPSHOT
+is a hexadecimal id of 8 to 64 digits.
+.I TARGET
+must be an absolute directory and must not be
+.BR / .
+A symlink target is refused.
+.PP
+The default reads the cloud repository through the operator service.
+.B \-\-from\-mirror
+reads
+.B /var/backup/pelicanus/\fIHOST_ID\fR
+instead and does not open the cloud repository.
+.B \-\-include
+is passed through to the restore command.
+.PP
+The repository password is
+.BR /root/pelicanus-keys/\fIHOST_ID\fR/password ,
+mode 0600.
+It is not an argument.
+.PP
+Deletion protection starts when the mirror exists.
+Until then, root on one host can delete another host's objects.
+.SH "EXIT STATUS"
+.TP
+.B 0
+The snapshot was restored.
+.TP
+.B 1
+The password, the mirror, or the restore command failed.
+.TP
+.B 2
+The arguments were refused.
+.SH SEE ALSO
+.BR pelicanus-mirror (8),
+.BR restic (1)

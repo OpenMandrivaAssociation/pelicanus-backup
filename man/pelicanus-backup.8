@@ -1,0 +1,91 @@
+.TH PELICANUS-BACKUP 8 "December 2026" "pelicanus-backup 0.2.0" "Pelicanus backup"
+.SH NAME
+pelicanus-backup \- append-only backup of one host
+.SH SYNOPSIS
+.B pelicanus-backup
+.SH DESCRIPTION
+.B pelicanus-backup
+stores one host in its own repository.
+The shell program only takes the lock
+.BR /run/pelicanus-backup.lock .
+It then replaces itself with the Python job, so the lock is held by the
+process that runs the backup.
+A second copy finds the lock held, prints
+.BR "already running" ,
+and exits 0.
+It does not write the status file.
+.PP
+The job reads
+.B /etc/pelicanus-backup/backup.conf
+and the files named there.
+.B HOST_ID
+is the DNS name of this machine, for example
+.BR test1.com .
+There is no default list of paths.
+.B includes
+must name at least one absolute path, or the job stops.
+A path that is not there fails the backup.
+It is not skipped.
+.PP
+The repository password and the session file must be regular files of
+mode 0600.
+This program does not log in.
+When the session is no longer accepted, it exits 2.
+Renew the session on the trusted machine.
+.PP
+Database dumps listed in
+.B databases
+run only after the repository is ready.
+A failed dump does not create a snapshot.
+The live database paths are left out of the file backup.
+An empty
+.B databases
+file means this host has no dumps.
+.PP
+.B pelicanus-backup.timer
+is installed and left disabled.
+Enable it only after one hand run has succeeded.
+.SH "EXIT STATUS"
+.TP
+.B 0
+The snapshot was stored, or another copy is already running.
+.TP
+.B 1
+The backup did not create a snapshot.
+.TP
+.B 2
+The session must be renewed on the trusted machine.
+.TP
+.B 3
+The snapshot was stored, and some files could not be read.
+.SH FILES
+.TP
+.B /etc/pelicanus-backup/backup.conf
+Host name and the paths of the other files. No secrets.
+.TP
+.B /etc/pelicanus-backup/password
+Repository password. Not packaged. Mode 0600.
+.TP
+.B /root/.config/synccom/config.json
+Session confined to this host. Not packaged. Mode 0600.
+.TP
+.B /var/lib/pelicanus-backup/status.json
+Last attempt, last success, snapshot id, and a short error token.
+.TP
+.B /var/backups/pelicanus
+Database dumps included in the snapshot.
+.SH NOTES
+Root on this host can read every live file, the repository password,
+and the session file.
+With the session, root can decrypt stored objects that belong to other
+hosts in the account.
+That does not reveal another host's file names or bytes without that
+host's repository password.
+The Sync password is not stored on this host.
+Until a mirror exists on the trusted machine, root on one host can
+delete another host's objects.
+.SH SEE ALSO
+.BR pelicanus-provision (8),
+.BR pelicanus-sync-gateway (1),
+.BR restic (1),
+.BR synccom (1)

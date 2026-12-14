@@ -1,0 +1,10 @@
+#!/usr/bin/python
+# SPDX-License-Identifier: GPL-3.0-only
+"""Restore one snapshot from the cloud repository or the local mirror."""
+
+import sys
+
+from pelicanus_backup.restore import main
+
+if __name__ == "__main__":
+    sys.exit(main())

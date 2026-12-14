@@ -1,0 +1,10 @@
+#!/usr/bin/python
+# SPDX-License-Identifier: GPL-3.0-only
+"""Mint a chrooted session for one backup host."""
+
+import sys
+
+from pelicanus_backup.provision import main
+
+if __name__ == "__main__":
+    sys.exit(main())

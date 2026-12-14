@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Pelicanus backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+Persistent=true
+RandomizedDelaySec=30m
+Unit=pelicanus-backup.service
+
+[Install]
+WantedBy=timers.target

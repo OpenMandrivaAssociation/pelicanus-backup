@@ -1,0 +1,10 @@
+#!/usr/bin/python
+# SPDX-License-Identifier: GPL-3.0-only
+"""Copy one cloud repository onto the local mirror disk."""
+
+import sys
+
+from pelicanus_backup.mirror import main
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Pelicanus freshness check
+
+[Timer]
+OnCalendar=*-*-* 12:00:00 UTC
+Persistent=true
+Unit=pelicanus-freshness.service
+
+[Install]
+WantedBy=timers.target

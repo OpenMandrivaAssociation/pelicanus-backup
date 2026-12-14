@@ -1,0 +1,8 @@
+/root/.config/synccom
+/etc/pelicanus-backup/password
+/etc/pelicanus-backup/mariadb-dump.cnf
+/var/cache/pelicanus-backup
+/var/lib/pelicanus-backup
+/var/tmp
+/tmp
+**/.cache

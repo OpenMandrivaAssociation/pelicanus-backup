@@ -1,0 +1,43 @@
+.TH PELICANUS-MIRROR 8 "December 2026" "pelicanus-backup 0.2.0" "Pelicanus backup"
+.SH NAME
+pelicanus-mirror \- copy one cloud repository onto the local disk
+.SH SYNOPSIS
+.B pelicanus-mirror
+.I HOST_ID
+.SH DESCRIPTION
+.B pelicanus-mirror
+copies the cloud repository for
+.I HOST_ID
+into
+.BR /var/backup/pelicanus/\fIHOST_ID\fR .
+The first run creates that local repository with the same repository
+password.
+The local repository has its own master key.
+The copy does not prune and does not apply retention.
+Run
+.B pelicanus-retain
+afterwards and read the plan before
+.BR \-\-commit .
+.PP
+The password file is
+.BR /root/pelicanus-keys/\fIHOST_ID\fR/password ,
+mode 0600.
+It is not an argument.
+.PP
+Deletion protection starts when the mirror exists.
+Until then, root on one host can delete another host's objects.
+The mirror copy is not uploaded back into the cloud repository.
+.SH "EXIT STATUS"
+.TP
+.B 0
+The local repository contains the copied snapshots.
+.TP
+.B 1
+The password, the local init, or the copy failed.
+.TP
+.B 2
+.I HOST_ID
+was refused.
+.SH SEE ALSO
+.BR pelicanus-retain (8),
+.BR restic (1)

@@ -1,0 +1,43 @@
+.TH PELICANUS-FRESHNESS 8 "December 2026" "pelicanus-backup 0.2.0" "Pelicanus backup"
+.SH NAME
+pelicanus-freshness \- check that every host snapshot is recent
+.SH SYNOPSIS
+.B pelicanus-freshness
+.SH DESCRIPTION
+.B pelicanus-freshness
+visits each host directory under
+.BR /root/pelicanus-keys .
+A directory whose name is not a dotted host name is skipped.
+For each host it lists snapshots through that host's operator service.
+.PP
+The check fails when a host has no snapshot, when the newest snapshot
+is strictly older than 36 hours, or when the snapshot count grew by
+more than 2 since the last successful check.
+A count that grew by 2 is still accepted.
+The first successful check has no previous count.
+.PP
+An empty key directory fails.
+That is not a healthy result.
+The status file
+.B /var/lib/pelicanus-backup/freshness.json
+stores the count, snapshot id, and time of hosts that passed.
+A failed host keeps its previous count, so a jump is still visible on
+the next run.
+.PP
+.B pelicanus-freshness.timer
+is installed and left disabled.
+It is scheduled for 12:00 UTC.
+Enable it on the trusted machine after the hosts have been provisioned.
+.SH "EXIT STATUS"
+.TP
+.B 0
+Every host passed.
+.TP
+.B 1
+At least one host failed, or no hosts were configured.
+.TP
+.B 2
+Arguments were given.
+.SH SEE ALSO
+.BR pelicanus-backup (8),
+.BR pelicanus-provision (8)

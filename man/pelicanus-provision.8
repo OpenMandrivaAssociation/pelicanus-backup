@@ -1,0 +1,73 @@
+.TH PELICANUS-PROVISION 8 "December 2026" "pelicanus-backup 0.2.0" "Pelicanus backup"
+.SH NAME
+pelicanus-provision \- mint one confined session for a backup host
+.SH SYNOPSIS
+.B pelicanus-provision
+.I HOST_ID
+.SH DESCRIPTION
+.B pelicanus-provision
+prepares one host on the trusted machine.
+.I HOST_ID
+is the DNS name, for example
+.BR test1.com .
+A name with a slash, or a name with no dot, is refused before any
+client command runs.
+.PP
+.B SYNC_EMAIL
+is the account address.
+The Sync password is the only line read from standard input.
+It is not an argument and it is not written to disk.
+.PP
+The command refuses to continue while
+.B /etc/pelicanus-backup/includes
+has no absolute path.
+It also requires
+.B /etc/pelicanus-backup/databases
+to exist.
+An empty databases file means the host has no dumps.
+.PP
+It creates
+.B /root/pelicanus-keys/\fIHOST_ID\fR/password
+with mode 0600 when that file is not already present, then creates the
+remote directory and logs in with a session confined to
+.BR /Pelicanus/Backups/\fIHOST_ID\fR .
+The new session is installed at
+.BR /root/pelicanus-keys/\fIHOST_ID\fR/.config/synccom/config.json .
+An existing session is copied aside first.
+It is not logged out.
+A token is revoked only when logout prints
+.BR "Remote session invalidated."
+A network error removes the local file the same way a failed revocation
+does.
+.PP
+Copy the session to
+.B root@\fIHOST_ID\fR:/root/.config/synccom/config.json
+and the repository password to
+.BR root@\fIHOST_ID\fR:/etc/pelicanus-backup/password ,
+both mode 0600.
+Set
+.B HOST_ID
+in that host's
+.BR backup.conf .
+Do not copy the Sync password.
+Backup hosts never log in.
+.PP
+Deletion protection starts when the mirror exists.
+Until then, root on one host can delete another host's objects.
+.SH "EXIT STATUS"
+.TP
+.B 0
+The session and the repository password are ready to copy.
+.TP
+.B 1
+A required file was missing or the session was not confined.
+.TP
+.B 2
+The arguments or
+.B SYNC_EMAIL
+were refused.
+With no arguments, the usage text is printed and the status is 2.
+.SH SEE ALSO
+.BR pelicanus-backup (8),
+.BR pelicanus-mirror (8),
+.BR synccom (1)

@@ -1,0 +1,10 @@
+[Unit]
+Description=Pelicanus restic backup via synccom
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/sbin/pelicanus-backup
+Nice=10
+IOSchedulingClass=idle
+RuntimeMaxSec=20h

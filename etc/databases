@@ -1,0 +1,12 @@
+# One database per line. An empty file means this host has no dumps.
+# Fields are: kind tool live-path name
+#   postgres pg_dumpall /var/lib/pgsql -
+#   postgres pg_dump /var/lib/pgsql appdb
+#   mariadb mariadb-dump /var/lib/mysql appdb
+#   mariadb mariadb-dump /var/lib/mysql all
+#   lmdb mdb_copy /var/lib/powerdns pdns
+#   sqlite .backup /var/lib/app/app.db app
+# Live paths are excluded from the file backup. A failed dump does not
+# create a snapshot. Paths here cannot contain spaces.
+# The MariaDB client reads /etc/pelicanus-backup/mariadb-dump.cnf,
+# mode 0600. That file is not packaged.

@@ -1,0 +1,55 @@
+.TH PELICANUS-RETAIN 8 "December 2026" "pelicanus-backup 0.2.0" "Pelicanus backup"
+.SH NAME
+pelicanus-retain \- plan or apply snapshot retention for one host
+.SH SYNOPSIS
+.B pelicanus-retain
+.I HOST_ID
+[\fB\-\-commit\fR]
+[\fB\-\-cloud\-only\fR|\fB\-\-local\-only\fR]
+.SH DESCRIPTION
+.B pelicanus-retain
+keeps every snapshot from the last 14 days, then 14 daily snapshots,
+12 monthly snapshots, and 3 yearly snapshots.
+Packs that nothing references are removed.
+The default is a dry run.
+.B \-\-commit
+applies the plan.
+.PP
+The default visits the cloud repository and then
+.BR /var/backup/pelicanus/\fIHOST_ID\fR .
+.B \-\-cloud\-only
+and
+.B \-\-local\-only
+select one side.
+A cloud
+.B \-\-commit
+is refused while the mirror repository is absent.
+A local run is refused for the same reason.
+A cloud dry run may be printed before the mirror exists.
+Run
+.B pelicanus-mirror
+before the first cloud commit.
+.PP
+There is no retain timer.
+Deletion protection starts when the mirror exists.
+Until then, root on one host can delete another host's objects.
+.PP
+This program does not delete a half-written repository that already
+contains snapshots.
+That repair is an operator decision, and deleting those objects would
+make the snapshots permanently unopenable.
+.SH "EXIT STATUS"
+.TP
+.B 0
+The plan was printed, or
+.B \-\-commit
+finished.
+.TP
+.B 1
+The mirror or the repository command refused the request.
+.TP
+.B 2
+The arguments were refused.
+.SH SEE ALSO
+.BR pelicanus-mirror (8),
+.BR restic (1)

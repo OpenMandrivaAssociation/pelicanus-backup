@@ -55,6 +55,18 @@ def private_file(path):
     return stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600
 
 
+def _auth_problem(username, password):
+    """True when a basic-auth pair must not be used as an HTTP header."""
+    if not username or not password:
+        return True
+    if ":" in username:
+        return True
+    for value in (username, password):
+        if any(char in value for char in ("\r", "\n", "\x00")):
+            return True
+    return False
+
+
 def role_problem(mod, cfg, host_id, role, append_only):
     """Return a short error string, or None when the session may be used.
 

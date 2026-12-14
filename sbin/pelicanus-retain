@@ -1,0 +1,10 @@
+#!/usr/bin/python
+# SPDX-License-Identifier: GPL-3.0-only
+"""Show or apply the retention plan for one host."""
+
+import sys
+
+from pelicanus_backup.retain import main
+
+if __name__ == "__main__":
+    sys.exit(main())

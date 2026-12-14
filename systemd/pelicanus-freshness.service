@@ -1,0 +1,7 @@
+[Unit]
+Description=Pelicanus backup freshness check
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/sbin/pelicanus-freshness

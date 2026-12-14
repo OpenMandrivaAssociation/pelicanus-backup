@@ -35,6 +35,7 @@ from pelicanus_backup.adapter import (
 from pelicanus_backup.role import (
     TYPES,
     HEX_NAME,
+    _auth_problem,
     parse_bind,
     parse_size,
     private_file,
@@ -515,17 +516,6 @@ def build_parser():
 def fail(code, message):
     print(f"error: {message}", file=sys.stderr)
     raise SystemExit(code)
-
-
-def _auth_problem(username, password):
-    if not username or not password:
-        return True
-    if ":" in username:
-        return True
-    for value in (username, password):
-        if any(char in value for char in ("\r", "\n", "\x00")):
-            return True
-    return False
 
 
 def _startup_text(exc):
