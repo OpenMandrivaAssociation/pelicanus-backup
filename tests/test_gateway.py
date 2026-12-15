@@ -678,12 +678,10 @@ class GatewayTests(unittest.TestCase):
         logger = logging.getLogger("pelicanus_backup")
         handler = Grab()
         logger.addHandler(handler)
-        logger.setLevel(logging.INFO)
-        logger.manager._clear_cache()
         self.addCleanup(logger.removeHandler, handler)
         secret = self.world.password
         self.exchange("GET", "/")
-        self.assertTrue(records)
+        self.assertIn("GET - - 200 2", records)
         for line in records:
             self.assertNotIn(secret, line)
             self.assertNotIn("Authorization", line)

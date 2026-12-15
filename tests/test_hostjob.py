@@ -499,7 +499,7 @@ class TestPackageLayout(unittest.TestCase):
         if os.path.isfile(spec_path):
             with open(spec_path, encoding="utf-8") as handle:
                 spec = handle.read()
-            self.assertIn("Version:\t0.2.0", spec)
+            self.assertIn("Version:\t0.3.0", spec)
             self.assertNotIn("systemctl", spec)
             self.assertNotIn("%post", spec)
             self.assertNotIn("%systemd_post", spec)

@@ -1,0 +1,66 @@
+.TH PELICANUS-REFRESH 8 "December 2026" "pelicanus-backup 0.3.0" "Pelicanus backup"
+.SH NAME
+pelicanus-refresh \- copy one new login to every backup host
+.SH SYNOPSIS
+.B pelicanus-refresh
+[\-\-dry\-run]
+.SH DESCRIPTION
+.B pelicanus-refresh
+runs on the trusted machine when the shared login must be replaced.
+.B SYNC_EMAIL
+is the account address.
+The Sync password is the only line read from standard input.
+It is not an argument and it is not written to disk.
+.PP
+The command logs in once, in a temporary directory, and does not log out.
+It then copies the new login fields to each host directory under
+.B /root/pelicanus-keys
+and, over SSH as root, to
+.B /root/.config/synccom/config.json
+on that host.
+.B chroot ,
+.BR allow_files ,
+.BR allow_vault ,
+and
+.B default_root
+are taken from the file that is already there.
+A host whose file is not confined to
+.B /Pelicanus/Backups/\fIHOST\fR
+is left unchanged.
+.PP
+SSH is used in batch mode and does not prompt.
+Root SSH from the trusted machine to each host must already work.
+The first copy of a session onto a new host is still done by
+.BR pelicanus-provision .
+This command does not create a missing host file.
+.PP
+The previous login stays in service.
+A token is revoked only when logout prints
+.BR "Remote session invalidated."
+The previous file under
+.B /root/pelicanus-keys
+is kept.
+The copy on the host is replaced.
+.PP
+.B \-\-dry\-run
+lists each host and its chroot.
+It does not log in and it does not contact the hosts.
+.PP
+Backup hosts never log in.
+Do not copy the Sync password to a host.
+.SH "EXIT STATUS"
+.TP
+.B 0
+Every host was updated, or a dry run found every local session confined.
+.TP
+.B 1
+The login failed, no hosts are configured, or a host was left unchanged.
+.TP
+.B 2
+The arguments or
+.B SYNC_EMAIL
+were refused.
+.SH SEE ALSO
+.BR pelicanus-provision (8),
+.BR pelicanus-backup (8),
+.BR synccom (1)

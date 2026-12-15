@@ -366,6 +366,12 @@ class Handler(BaseHTTPRequestHandler):
         self._sent = True
         self._status = status
         self._nbytes = 0 if head else length
+        # Record before the status line. A client can finish reading as
+        # soon as those bytes are written, and would otherwise miss the line.
+        try:
+            self._record()
+        except Exception:
+            pass
         self.send_response(status)
         for key, value in (headers or {}).items():
             self.send_header(key, value)
@@ -379,7 +385,6 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if body and not head and data:
             self.wfile.write(data)
-        self._record()
 
     def _record(self):
         log.info(
